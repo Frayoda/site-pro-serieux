@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Operator {
+  orange
+  sfr
+  bouygues
+  free
+}
+
+enum SubmissionStatus {
+  received
+  processed
+  archived
+}
+
+enum DiscordStatus {
+  pending
+  sent
+  failed
+}
+
+model Counter {
+  id    String @id
+  value Int    @default(0)
+}
+
+model Submission {
+  id                   String           @id @default(cuid())
+  submissionNumber     Int              @unique
+  firstName            String
+  lastName             String
+  extraText            String
+  phone                String
+  phoneE164            String
+  operator             Operator
+  status               SubmissionStatus @default(received)
+  discordStatus        DiscordStatus    @default(pending)
+  discordAttempts      Int              @default(0)
+  discordLastError     String?
+  discordSentAt        DateTime?
+  consentAt            DateTime
+  privacyPolicyVersion String
+  ipHash               String
+  userAgentHash        String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([createdAt])
+  @@index([operator])
+  @@index([status])
+  @@index([discordStatus])
+  @@index([ipHash, createdAt])
+  @@index([phoneE164])
+}
+
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

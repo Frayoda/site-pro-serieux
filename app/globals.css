@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --ink: #ffffff;
+  --muted: #b8b8b8;
+  --neon: #ffff00;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 0, 0.16), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 100% 20%, rgba(255, 255, 0, 0.07), transparent 50%),
+    radial-gradient(ellipse 35% 25% at 0% 80%, rgba(255, 255, 0, 0.06), transparent 50%);
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: #ffff00;
+  color: #111111;
+}
+
+:focus-visible {
+  outline: 3px solid #ffff00;
+  outline-offset: 3px;
+}
+
+.input-field {
+  @apply w-full rounded-[22px] border-[3px] border-transparent bg-night-raised px-5 py-4 text-base font-semibold text-white transition duration-200 placeholder:font-medium placeholder:text-ink-faint;
+}
+
+.input-field:hover {
+  border-color: #2f2f2f;
+}
+
+.input-field:focus,
+.input-field-live,
+.input-field-live:hover {
+  @apply border-accent shadow-neon outline-none;
+}
+
+.input-field[aria-invalid="true"] {
+  @apply border-danger bg-danger-soft;
+}
+
+select.input-field option {
+  background: #1c1c1c;
+  color: #ffffff;
+}
+
+.btn-neon {
+  @apply inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-4 text-base font-extrabold text-black shadow-glow transition duration-200 hover:bg-accent-hover hover:shadow-neon disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-ink-muted transition hover:text-accent;
+}
+
+.card-cartoon {
+  @apply rounded-cartoon bg-night-card p-6 shadow-card sm:p-8;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 0, 0.22),
+    0 0 36px rgba(255, 255, 0, 0.12);
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.progress-track {
+  height: 4px;
+  background: #2a2a2a;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #ffff00;
+  border-radius: 999px;
+  box-shadow: 0 0 16px rgba(255, 255, 0, 0.9), 0 0 28px rgba(255, 255, 0, 0.45);
+  transition: width 280ms ease;
+}
+
+.neon-text {
+  text-shadow: 0 0 18px rgba(255, 255, 0, 0.65);
+}
+
+.neon-btn {
+  box-shadow: 0 0 22px rgba(255, 255, 0, 0.5), 0 0 48px rgba(255, 255, 0, 0.2);
+}
+
+.neon-stat {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 0, 0.18),
+    0 0 28px rgba(255, 255, 0, 0.1);
+}
+
+input[type="checkbox"] {
+  accent-color: #ffff00;
+  width: 1.15rem;
+  height: 1.15rem;
+}
