@@ -1,4 +1,5 @@
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+import { isFakePhone } from "@/lib/spam";
 
 const DEFAULT_COUNTRY: CountryCode = "FR";
 
@@ -21,6 +22,10 @@ export function normalizePhone(raw: string): NormalizedPhone | null {
   }
 
   if (parsed.number.length < 8 || parsed.number.length > 16) {
+    return null;
+  }
+
+  if (isFakePhone(parsed.number)) {
     return null;
   }
 

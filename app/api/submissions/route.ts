@@ -5,6 +5,7 @@ import { getClientIp, hashWithSecret, isAllowedOrigin, sha256 } from "@/lib/secu
 import { isFormEnabled } from "@/lib/site";
 import { limitSubmissions, cleanupOldRateLimits } from "@/server/rate-limit";
 import { createSubmission } from "@/server/submissions";
+import { isSpamSubmission } from "@/lib/spam";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +58,10 @@ export async function POST(request: Request) {
     const parsed = submissionInputSchema.safeParse(raw);
     if (!parsed.success) {
       return jsonError(VALIDATION_ERROR, 400, fieldErrorsFromZod(parsed.error));
+    }
+
+    if (isSpamSubmission(parsed.data)) {
+      return NextResponse.json({ success: true, submissionNumber: 0 }, { status: 200 });
     }
 
     const ip = getClientIp(request);

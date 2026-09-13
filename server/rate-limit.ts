@@ -34,21 +34,28 @@ export async function consumeRateLimit(
 }
 
 export async function limitSubmissions(ipHash: string): Promise<LimitResult> {
-  const windowMs = 60 * 60 * 1000;
-  const limit = getRateLimitPerHour();
-  const since = new Date(Date.now() - windowMs);
+  const hourMs = 60 * 60 * 1000;
+  const burstMs = 10 * 60 * 1000;
+  const hourLimit = getRateLimitPerHour();
+  const burstLimit = 2;
+  const sinceHour = new Date(Date.now() - hourMs);
 
-  const [hits, submissions] = await Promise.all([
-    countHits(`submit:${ipHash}`, windowMs),
+  const [hourHits, burstHits, submissions] = await Promise.all([
+    countHits(`submit:${ipHash}`, hourMs),
+    countHits(`submit:${ipHash}`, burstMs),
     prisma.submission.count({
       where: {
         ipHash,
-        createdAt: { gte: since },
+        createdAt: { gte: sinceHour },
       },
     }),
   ]);
 
-  if (hits >= limit || submissions >= limit) {
+  if (burstHits >= burstLimit) {
+    return { ok: false, retryAfterSeconds: Math.ceil(burstMs / 1000) };
+  }
+
+  if (hourHits >= hourLimit || submissions >= hourLimit) {
     return { ok: false, retryAfterSeconds: 3600 };
   }
 
