@@ -29,6 +29,9 @@ export function sanitizePlainText(value: string, max = 200): string {
 }
 
 export function getClientIp(request: Request): string {
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
@@ -41,10 +44,48 @@ export function getClientIp(request: Request): string {
   return "0.0.0.0";
 }
 
+export function isBlockedIp(ip: string): boolean {
+  const raw = process.env.BLOCKED_IPS?.trim();
+  if (!raw) return false;
+  const blocked = new Set(
+    raw
+      .split(/[,\s]+/)
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+  return blocked.has(ip);
+}
+
+export function isAutomatedClient(userAgent: string | null): boolean {
+  if (!userAgent || userAgent.trim().length < 12) return true;
+  return /(?:curl|wget|python-requests|python-urllib|go-http-client|libwww|scrapy|postman|insomnia|aiohttp|java\/|php\/|httpclient|okhttp)/i.test(
+    userAgent,
+  );
+}
+
+function addOrigin(origins: Set<string>, raw?: string | null) {
+  if (!raw) return;
+  const cleaned = raw.trim().replace(/\/$/, "");
+  if (!cleaned) return;
+  try {
+    const url = new URL(cleaned.includes("://") ? cleaned : `https://${cleaned}`);
+    origins.add(url.origin);
+    const host = url.hostname;
+    if (host.startsWith("www.")) {
+      origins.add(`${url.protocol}//${host.slice(4)}`);
+    } else if (host.includes(".")) {
+      origins.add(`${url.protocol}//www.${host}`);
+    }
+  } catch {
+    origins.add(cleaned);
+  }
+}
+
 function allowedOrigins(): Set<string> {
   const origins = new Set<string>();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (siteUrl) origins.add(siteUrl);
+  addOrigin(origins, process.env.NEXT_PUBLIC_SITE_URL);
+  addOrigin(origins, process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  addOrigin(origins, process.env.VERCEL_URL);
   if (process.env.NODE_ENV !== "production") {
     origins.add("http://localhost:3000");
     origins.add("http://127.0.0.1:3000");

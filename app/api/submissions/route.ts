@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { fieldErrorsFromZod, submissionInputSchema } from "@/lib/validation";
-import { getClientIp, hashWithSecret, isAllowedOrigin, sha256 } from "@/lib/security";
+import {
+  getClientIp,
+  hashWithSecret,
+  isAllowedOrigin,
+  isAutomatedClient,
+  isBlockedIp,
+  sha256,
+} from "@/lib/security";
 import { isFormEnabled } from "@/lib/site";
 import { limitSubmissions, cleanupOldRateLimits } from "@/server/rate-limit";
 import { createSubmission } from "@/server/submissions";
@@ -36,6 +43,11 @@ export async function POST(request: Request) {
       return jsonError(GENERIC_ERROR, 403);
     }
 
+    const ip = getClientIp(request);
+    if (isBlockedIp(ip) || isAutomatedClient(request.headers.get("user-agent"))) {
+      return NextResponse.json({ success: true, submissionNumber: 0 }, { status: 200 });
+    }
+
     const contentType = request.headers.get("content-type") ?? "";
     if (!contentType.includes("application/json")) {
       return jsonError(GENERIC_ERROR, 415);
@@ -64,7 +76,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, submissionNumber: 0 }, { status: 200 });
     }
 
-    const ip = getClientIp(request);
     const ipHash = hashWithSecret(ip, "ip");
     const userAgent = request.headers.get("user-agent");
     const userAgentHash = userAgent ? sha256(userAgent).slice(0, 32) : null;
